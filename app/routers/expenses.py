@@ -1,4 +1,8 @@
+from datetime import date
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app import models, schemas
@@ -28,9 +32,35 @@ def create_expense(expense: schemas.ExpenseCreate, db: Session = Depends(get_db)
 
 
 @router.get("/", response_model=list[schemas.ExpenseResponse])
-def list_expenses(db: Session = Depends(get_db)):
-    return db.query(models.Expense).filter(models.Expense.user_id == TEMP_USER_ID).all()
+@router.get("/", response_model=list[schemas.ExpenseResponse])
+def list_expenses(
+    category: Optional[str] = None,
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None,
+    db: Session = Depends(get_db),
+):
+    query = db.query(models.Expense).filter(models.Expense.user_id == TEMP_USER_ID)
 
+    if category:
+        query = query.filter(models.Expense.category == category)
+    if start_date:
+        query = query.filter(models.Expense.date >= start_date)
+    if end_date:
+        query = query.filter(models.Expense.date <= end_date)
+
+    return query.order_by(models.Expense.date.desc()).all()
+
+
+@router.get("/summary", response_model=schemas.SummaryResponse)
+def expense_summary(db: Session = Depends(get_db)):
+    rows = (
+        db.query(models.Expense.category, func.sum(models.Expense.amount))
+        .filter(models.Expense.user_id == TEMP_USER_ID)
+        .group_by(models.Expense.category)
+        .all()
+    )
+    by_category = {category: round(total, 2) for category, total in rows}
+    return {"total": round(sum(by_category.values()), 2), "by_category": by_category}
 
 @router.get("/{expense_id}", response_model=schemas.ExpenseResponse)
 def get_expense(expense_id: int, db: Session = Depends(get_db)):

@@ -17,3 +17,7 @@ class ExpenseResponse(ExpenseBase):
     id: int
 
     model_config = {"from_attributes": True}    
+
+class SummaryResponse(BaseModel):
+    total: float
+    by_category: dict[str, float]
