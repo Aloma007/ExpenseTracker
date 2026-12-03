@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app import models
 from app.database import engine
+from app.routers import expenses
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -10,6 +11,8 @@ app = FastAPI(
     description="Track your expenses with a simple REST API",
     version="1.0.0",
 )
+
+app.include_router(expenses.router)
 
 
 @app.get("/")
