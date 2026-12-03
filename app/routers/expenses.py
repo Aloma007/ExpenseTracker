@@ -42,3 +42,34 @@ def get_expense(expense_id: int, db: Session = Depends(get_db)):
     if not expense:
         raise HTTPException(status_code=404, detail="Expense not found")
     return expense
+
+@router.put("/{expense_id}", response_model=schemas.ExpenseResponse)
+def update_expense(expense_id: int, updated: schemas.ExpenseCreate, db: Session = Depends(get_db)):
+    expense = (
+        db.query(models.Expense)
+        .filter(models.Expense.id == expense_id, models.Expense.user_id == TEMP_USER_ID)
+        .first()
+    )
+    if not expense:
+        raise HTTPException(status_code=404, detail="Expense not found")
+
+    for field, value in updated.model_dump().items():
+        setattr(expense, field, value)
+
+    db.commit()
+    db.refresh(expense)
+    return expense
+
+
+@router.delete("/{expense_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_expense(expense_id: int, db: Session = Depends(get_db)):
+    expense = (
+        db.query(models.Expense)
+        .filter(models.Expense.id == expense_id, models.Expense.user_id == TEMP_USER_ID)
+        .first()
+    )
+    if not expense:
+        raise HTTPException(status_code=404, detail="Expense not found")
+
+    db.delete(expense)
+    db.commit()
