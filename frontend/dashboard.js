@@ -5,6 +5,7 @@ if (!token) window.location.href = "index.html";
 
 const $ = (id) => document.getElementById(id);
 const money = (n) => "₦" + Number(n).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let editingId = null;
 
 function logout() {
   localStorage.removeItem("token");
@@ -88,7 +89,11 @@ async function loadExpenses() {
     del.className = "text-red-400 hover:text-red-300 text-sm";
     del.textContent = "Delete";
     del.addEventListener("click", () => deleteExpense(e.id));
-    right.append(amount, del);
+    const edit = document.createElement("button");
+    edit.className = "text-sky-400 hover:text-sky-300 text-sm";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => startEdit(e));
+    right.append(amount, edit, del);
 
     li.append(left, right);
     list.appendChild(li);
@@ -102,27 +107,28 @@ async function refresh() {
 async function deleteExpense(id) {
   if (!confirm("Delete this expense?")) return;
   await api(`/expenses/${id}`, { method: "DELETE" });
+  if (editingId === id) stopEdit();
   refresh();
 }
 
 $("expense-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const msg = $("form-message");
+  const isEdit = editingId !== null;
   const body = {
     amount: parseFloat($("amount").value),
     description: $("description").value.trim(),
     category: $("category").value.trim(),
     date: $("date").value,
   };
-  const res = await api("/expenses/", {
-    method: "POST",
+  const res = await api(isEdit ? `/expenses/${editingId}` : "/expenses/", {
+    method: isEdit ? "PUT" : "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   if (res.ok) {
-    event.target.reset();
-    $("date").value = new Date().toLocaleDateString("en-CA");
-    msg.textContent = "Expense added ✓";
+    stopEdit();
+    msg.textContent = isEdit ? "Changes saved ✓" : "Expense added ✓";
     msg.className = "text-sm mt-3 text-emerald-400";
     refresh();
   } else {
@@ -132,8 +138,37 @@ $("expense-form").addEventListener("submit", async (event) => {
   }
 });
 
+$("cancel-btn").addEventListener("click", () => {
+  stopEdit();
+  $("form-message").textContent = "";
+});
+
 $("filter").addEventListener("change", loadExpenses);
 $("logout-btn").addEventListener("click", logout);
 
 $("date").value = new Date().toLocaleDateString("en-CA");
 refresh();
+
+function startEdit(expense) {
+  editingId = expense.id;
+  $("amount").value = expense.amount;
+  $("description").value = expense.description;
+  $("category").value = expense.category;
+  $("date").value = expense.date;
+
+  $("form-title").textContent = "Edit expense";
+  $("submit-btn").textContent = "Save changes";
+  $("cancel-btn").classList.remove("hidden");
+  $("form-message").textContent = "";
+  $("expense-form").scrollIntoView({ behavior: "smooth" });
+}
+
+function stopEdit() {
+  editingId = null;
+  $("expense-form").reset();
+  $("date").value = new Date().toLocaleDateString("en-CA");
+
+  $("form-title").textContent = "Add expense";
+  $("submit-btn").textContent = "Add";
+  $("cancel-btn").classList.add("hidden");
+}
