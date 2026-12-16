@@ -1,3 +1,4 @@
+if (localStorage.getItem("token")) window.location.href = "dashboard.html";
 const API_URL = "http://127.0.0.1:8000";
 
 const form = document.getElementById("auth-form");
@@ -31,6 +32,7 @@ async function login(email, password) {
   if (!res.ok) throw new Error(data.detail || "Login failed");
   localStorage.setItem("token", data.access_token);
   showMessage("Logged in! Token saved.", false);
+  window.location.href = "dashboard.html";
 }
 
 async function register(email, password) {
