@@ -8,7 +8,7 @@
 </head>
 <body class="min-h-screen bg-slate-900 text-white">
   <header class="flex items-center justify-between max-w-5xl mx-auto px-4 py-5">
-    <h1 class="text-2xl font-bold">KoboLog 🪙</h1>
+    <h1 class="text-2xl font-bold">NairaLog 🪙</h1>
     <button id="logout-btn" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm">Log out</button>
   </header>
 
@@ -23,6 +23,15 @@
         <p class="text-slate-400 text-sm mb-3">By category</p>
         <div id="categories" class="flex flex-wrap gap-2"></div>
       </div>
+    </section>
+
+    <!-- Chart -->
+    <section class="bg-slate-800 rounded-2xl p-6">
+      <h2 class="font-semibold mb-4">Spending breakdown</h2>
+      <div id="chart-box" class="relative mx-auto h-64 max-w-sm">
+        <canvas id="category-chart"></canvas>
+      </div>
+      <p id="chart-empty" class="text-slate-400 text-sm text-center hidden">Add an expense to see your chart.</p>
     </section>
 
     <div class="grid gap-6 md:grid-cols-3">
@@ -59,6 +68,7 @@
     </div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="dashboard.js"></script>
 </body>
 </html>

@@ -24,12 +24,52 @@ async function api(path, options = {}) {
   return res;
 }
 
+let chart = null;
+const CHART_COLORS = ["#10b981", "#38bdf8", "#f59e0b", "#a78bfa", "#f43f5e", "#14b8a6", "#fb923c", "#e879f9"];
+
+function renderChart(byCategory) {
+  const names = Object.keys(byCategory);
+  $("chart-box").classList.toggle("hidden", names.length === 0);
+  $("chart-empty").classList.toggle("hidden", names.length > 0);
+
+  if (typeof Chart === "undefined") return;
+  if (chart) {
+    chart.destroy();
+    chart = null;
+  }
+  if (names.length === 0) return;
+
+  chart = new Chart($("category-chart"), {
+    type: "doughnut",
+    data: {
+      labels: names,
+      datasets: [
+        {
+          data: names.map((name) => byCategory[name]),
+          backgroundColor: names.map((_, i) => CHART_COLORS[i % CHART_COLORS.length]),
+          borderColor: "#1e293b",
+          borderWidth: 2,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "bottom", labels: { color: "#cbd5e1" } },
+        tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${money(ctx.parsed)}` } },
+      },
+    },
+  });
+}
+
 async function loadSummary() {
   const res = await api("/expenses/summary");
   const data = await res.json();
 
   $("total").textContent = money(data.total);
-
+  renderChart(data.by_category);
+  
   const box = $("categories");
   box.replaceChildren();
   const names = Object.keys(data.by_category);
