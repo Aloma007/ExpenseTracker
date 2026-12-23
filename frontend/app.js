@@ -1,5 +1,7 @@
 if (localStorage.getItem("token")) window.location.href = "dashboard.html";
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = ["127.0.0.1", "localhost"].includes(window.location.hostname)
+  ? "http://127.0.0.1:8000"
+  : "https://kobolog-api.onrender.com";
 
 const form = document.getElementById("auth-form");
 const message = document.getElementById("message");

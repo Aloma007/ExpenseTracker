@@ -1,4 +1,6 @@
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = ["127.0.0.1", "localhost"].includes(window.location.hostname)
+  ? "http://127.0.0.1:8000"
+  : "https://kobolog-api.onrender.com";
 const token = localStorage.getItem("token");
 
 if (!token) window.location.href = "index.html";
