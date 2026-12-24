@@ -1,4 +1,4 @@
-# KoboLog 🪙
+# NairaLog 🪙
 
 A personal expense tracker with a REST API backend and a responsive web interface. Create a private account, record what you spend, and see where your money goes.
 
@@ -89,6 +89,8 @@ python -m pytest -v
 ```
 
 The tests cover registration, login, expense CRUD, filters, the summary, and making sure one user can never see another user's expenses.
+
+**Live demo:** https://your-frontend-address.onrender.com
 
 ## Roadmap
 
