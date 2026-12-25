@@ -90,7 +90,7 @@ python -m pytest -v
 
 The tests cover registration, login, expense CRUD, filters, the summary, and making sure one user can never see another user's expenses.
 
-**Live demo:** https://kobolog-acp3.onrender.com
+**Live demo:** https://nairalog.onrender.com/
 
 ## Roadmap
 
